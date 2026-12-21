@@ -4,7 +4,7 @@
 - Frontend: Vite + React SPA, build output `dist`.
 - Server endpoints: Vercel Node.js Functions under `api/`.
 - Database/auth: Supabase.
-- Payments: Bachs hosted checkout; wallet credits are fulfilled only by a verified Bachs webhook.
+- Payments: Bachs hosted checkout for credit purchases and ₦50,000 verification; both are fulfilled only by verified Bachs webhooks.
 
 ## Vercel environment variables
 
@@ -48,4 +48,4 @@ The browser return URL is only a display hint. **The signed webhook is the sourc
 6. Test registration, email confirmation, approval, free applications, credit applications, coupon redemption, Bachs sandbox checkout, and webhook fulfillment with separate student and staff accounts.
 
 ## Current boundaries
-Bachs credit checkout and wallet fulfillment are implemented as Vercel functions. The database includes training, assessment, task, verification, earnings and withdrawal modules. Some of their staff/student workflows are still being completed. Withdrawals are records only; no bank transfer is executed automatically. Bachs Connect marketplace payouts require an approved business account and separate payout implementation. Do not open live payment collection until sandbox webhook tests pass.
+Bachs credit and verification checkout, plus wallet and verification fulfillment, are implemented as Vercel functions. The database includes training, assessment, task, verification, earnings and withdrawal modules. Some of their staff/student workflows are still being completed. Withdrawals are records only; no bank transfer is executed automatically. Bachs Connect marketplace payouts require an approved business account and separate payout implementation. Do not open live payment collection until sandbox webhook tests pass.
