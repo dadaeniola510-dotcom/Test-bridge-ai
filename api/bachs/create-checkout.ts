@@ -1,3 +1,4 @@
+declare const process: { env: Record<string,string|undefined> }
 import { createClient } from '@supabase/supabase-js'
 
 type HandlerRequest = { method?: string; headers: Record<string, string | string[] | undefined>; body?: any }
