@@ -57,6 +57,40 @@ export default async function handler(req:RawRequest,res:HandlerResponse){
     const event=JSON.parse(raw)
     const type=String(event?.type || '')
     const data=event?.data || {}
+    const connectEvent=['payout.paid','payout.failed','payout_destination.approved'].includes(type)
+    if(connectEvent){
+      const admin=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_SERVICE_ROLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}})
+      if(type==='payout_destination.approved'){
+        const accountId=String(data.account_id||data.account||'')
+        if(accountId){
+          await admin.from('student_payout_accounts').update({status:'pending_bank',updated_at:new Date().toISOString()}).eq('bachs_account_id',accountId)
+        }
+        return res.status(200).json({received:true,processed:false,reason:'Payout destination will be confirmed by the account status refresh.'})
+      }
+      const payoutId=String(data.id||data.payout_id||'')
+      const reference=String(data.reference||'')
+      let requestQuery=admin.from('withdrawal_requests').select('id,student_id,amount_kobo,provider_reference,status').eq('provider','bachs_connect').limit(1)
+      if(payoutId)requestQuery=requestQuery.eq('provider_reference',payoutId)
+      else if(reference.startsWith('TBW-'))requestQuery=requestQuery.eq('id',reference.slice(4))
+      else return res.status(200).json({received:true,processed:false,reason:'Payout event has no matching reference.'})
+      const {data:withdrawal}=await requestQuery.maybeSingle()
+      if(!withdrawal)return res.status(200).json({received:true,processed:false,reason:'Withdrawal request is not yet linked to this payout.'})
+      if(type==='payout.paid'){
+        await admin.from('withdrawal_requests').update({status:'paid',processed_at:new Date().toISOString(),reviewer_note:'Bachs confirmed that the bank payout was paid.'}).eq('id',withdrawal.id).eq('status','processing')
+        await admin.from('earnings_ledger').update({status:'paid'}).eq('withdrawal_request_id',withdrawal.id)
+        return res.status(200).json({received:true,processed:true,status:'paid'})
+      }
+      const {data:account}=await admin.from('student_payout_accounts').select('bachs_account_id').eq('user_id',withdrawal.student_id).maybeSingle()
+      if(!account?.bachs_account_id)return res.status(500).json({error:'Payout failed but the connected account could not be found for reconciliation.'})
+      const environment=process.env.BACHS_ENV==='live'?'live':'sandbox'
+      const base=environment==='live'?'https://api.bachs.io':'https://sandbox-api.bachs.io'
+      const sweep=await fetch(`${base}/v1/transfers`,{method:'POST',headers:{Authorization:`Bearer ${process.env.BACHS_API_KEY}`,'X-Account-Id':account.bachs_account_id,'Content-Type':'application/json',Accept:'application/json','Idempotency-Key':`taskbridge-${withdrawal.id}-failed-payout-sweep`},body:JSON.stringify({destination:'self',amount:(Number(withdrawal.amount_kobo)/100).toFixed(2),currency:'NGN',description:'Return failed TASKBRIDGE payout'})})
+      const sweepData=await sweep.json().catch(()=>({}))
+      if(!sweep.ok||!sweepData.id)return res.status(500).json({error:'Payout failed; connected account funds could not yet be returned to the platform.'})
+      await admin.from('withdrawal_requests').update({status:'rejected',processed_at:new Date().toISOString(),reviewer_note:'Bachs payout failed; funds were returned to the platform and earnings released.'}).eq('id',withdrawal.id).eq('status','processing')
+      await admin.from('earnings_ledger').update({status:'reversed'}).eq('withdrawal_request_id',withdrawal.id)
+      return res.status(200).json({received:true,processed:true,status:'rejected'})
+    }
     const paid=(type==='checkout.completed' && data.payment_status==='paid') ||
       (type==='collection.succeeded' && String(data.status).toUpperCase()==='SUCCEEDED')
     if(!paid)return res.status(200).json({received:true,processed:false})
