@@ -79,6 +79,7 @@ export default async function handler(req:RawRequest,res:HandlerResponse){
         withdrawal=data
       }
       if(!withdrawal)return res.status(200).json({received:true,processed:false,reason:'Withdrawal request is not yet linked to this payout.'})
+      if(withdrawal.status==='paid'||withdrawal.status==='rejected')return res.status(200).json({received:true,processed:true,status:withdrawal.status,duplicate:true})
       if(type==='payout.paid'){
         await admin.from('withdrawal_requests').update({status:'paid',processed_at:new Date().toISOString(),reviewer_note:'Bachs confirmed that the bank payout was paid.'}).eq('id',withdrawal.id)
         await admin.from('earnings_ledger').update({status:'paid'}).eq('withdrawal_request_id',withdrawal.id)
