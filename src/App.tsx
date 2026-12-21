@@ -42,7 +42,7 @@ function AuthPage({mode}:{mode:'login'|'register'}){
  async function submit(e:FormEvent){
   e.preventDefault();setError('');setMessage('')
   if(!supabase){setError('Supabase is not available in this deployment. In Vercel, add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (or VITE_SUPABASE_ANON_KEY) to the Production environment, then redeploy.');return}
-  const formValues=new FormData(e.currentTarget)
+  const formValues=new FormData(e.currentTarget as HTMLFormElement)
   const submittedName=String(formValues.get('full_name')||name).trim()
   const submittedEmail=String(formValues.get('email')||email).trim().toLowerCase()
   const submittedPhone=String(formValues.get('phone_local')||phone)
