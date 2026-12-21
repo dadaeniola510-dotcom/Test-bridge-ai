@@ -24,7 +24,7 @@ function readRawBody(req:RawRequest):Promise<string>{
 }
 function toKobo(value:unknown):number{
   const raw=String(value ?? '')
-  if(!/^\d+(\.\d{1,})?$/.test(raw)) throw new Error('Invalid payment amount')
+  if(!/^\d+(\.\d{1,2})?$/.test(raw)) throw new Error('Invalid payment amount')
   const [whole,decimal='']=raw.split('.')
   return Number(BigInt(whole)*100n+BigInt((decimal+'00').slice(0,2)))
 }
