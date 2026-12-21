@@ -19,8 +19,8 @@
 - Bachs sandbox/live credentials and webhook signing secret must be entered in Vercel. Live collection depends on Bachs approval.
 - Lesson completion tracking, assessment authoring, server-side answer-key protection and grading are implemented; sandbox/browser workflow tests remain.
 - Full KYC review checklist, payout failure/duplicate-event sandbox tests, and expanded role/permission audit still need final workflow testing.
-- The ₦50,000 Bachs verification checkout and staff approval/rejection queue are implemented. Identity document upload, secure evidence storage and a full KYC review checklist still need completion.
-- Withdrawal requests are records only; no automatic bank transfer is performed.
-- Full end-to-end browser testing, accessibility review, production email deliverability, legal/privacy/terms pages, and payment reconciliation tests remain required before public launch.
+- The ₦50,000 Bachs verification checkout, private identity evidence upload and staff approval/rejection queue are implemented. A full KYC review checklist and browser workflow tests still need completion.
+- Student Bachs Connect onboarding, connected-account funding, and server-side bank payout requests are implemented. Live payout tests still require the Bachs business account and sandbox webhook verification.
+- Full end-to-end browser testing, accessibility review, production email deliverability, legal/privacy/terms pages, and payment/payout reconciliation tests remain required before public launch.
 
 Do not advertise items marked not production-ready as active services.
