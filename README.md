@@ -1,0 +1,38 @@
+# TASKBRIDGE AI
+
+**Learn. Qualify. Work.**
+
+TASKBRIDGE AI is a recruitment, AI training, and managed-work platform designed to help Nigerian university students build practical skills, qualify for opportunities, and earn through verified work.
+
+## Product principles
+
+- Secure-by-default authentication and database access.
+- Explicit account approval separate from email verification.
+- Credit wallet with fractional credits and auditable transactions.
+- Transparent coupon discounts, including 100% redemptions.
+- Opportunity applications with free or credit-based pricing.
+- Role-based operational workspaces.
+- Clear student progress across recruitment, training, assignments, and earnings.
+
+## Brand system
+
+- Midnight Navy: `#07142F`
+- Electric Blue: `#1247A5`
+- Signature Orange: `#FF5A1F`
+- White: `#FFFFFF`
+- Light Background: `#F5F7FB`
+- Dark Surface: `#0D1D3B`
+- Muted Text: `#AAB6CC`
+- Light Border: `#E3E8F0`
+
+Typography: Manrope for headings, Inter for interface text, IBM Plex Mono for technical labels.
+
+## Repository
+
+Development is on the `main` branch.
+
+The initial Supabase foundation is provisioned in the connected **Test bridge ai** project. The next implementation steps are the frontend scaffold, authentication flows, admin operations, wallet/payment services, and the training/task modules.
+
+## Security
+
+Never commit Supabase service-role keys, Paystack secret keys, or other private credentials. Privileged actions must run server-side, with RLS enabled on exposed tables.
