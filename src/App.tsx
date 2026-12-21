@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, BriefcaseBusiness, Check, ClipboardList, Clock3, GraduationCap, LayoutDashboard, LockKeyhole, Menu, ShieldCheck, Sparkles, Wallet, X } from 'lucide-react'
-import { isSupabaseConfigured, supabase } from './lib/supabase'
+import { isSupabaseConfigured, supabase, supabaseConfigIssue } from './lib/supabase'
 const CreditsPage = lazy(() => import('./Credits'))
 const AdminWorkspace = lazy(() => import('./Admin'))
 const VerificationPage = lazy(() => import('./Verification'))
