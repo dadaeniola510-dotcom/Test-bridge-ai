@@ -9,14 +9,16 @@
 - Coupon configuration for 0–100% discounts, start/expiry, total/per-student redemption limits, minimum spend and eligible packages.
 - Server-validated credit purchase orders, Bachs hosted checkout, signed webhook verification and idempotent credit fulfillment.
 - Server-side opportunity application flow with account approval checks and atomic credit deduction.
-- Database modules for training lessons/enrollments/assessments, managed tasks/assignments/submissions, student verification, earnings and withdrawals.
+- Managed task workflow: task creation, slot-limited assignment, student submissions, staff review, and idempotent earning-ledger credit on approval.
+- Database modules for training assessments, student verification, earnings and withdrawal requests.
 - Profile field protection so students cannot edit email verification or account approval fields.
 - Vercel SPA/serverless configuration, environment template and deployment documentation.
 
 ## Not yet production-ready
 - The first Owner account still needs to register and verify the configured email; see [Owner bootstrap](OWNER_BOOTSTRAP.md).
 - Bachs sandbox/live credentials and webhook signing secret must be entered in Vercel. Live collection depends on Bachs approval.
-- Lesson completion tracking, assessment authoring/grading, task assignment/submission/review, secure KYC evidence upload, bank payout execution, and full role/permission administration still need implementation and workflow testing.
+- Lesson completion tracking and assessment authoring/grading still need implementation.
+- Secure KYC evidence upload, withdrawal request UI, bank payout execution, and full role/permission administration still need implementation and workflow testing.
 - The ₦50,000 Bachs verification checkout and staff approval/rejection queue are implemented. Identity document upload, secure evidence storage and a full KYC review checklist still need completion.
 - Withdrawal requests are records only; no automatic bank transfer is performed.
 - Full end-to-end browser testing, accessibility review, production email deliverability, legal/privacy/terms pages, and payment reconciliation tests remain required before public launch.
