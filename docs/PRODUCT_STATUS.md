@@ -1,0 +1,23 @@
+# TASKBRIDGE AI — product readiness
+
+## Implemented
+- Public landing page, student registration/login and student workspace.
+- Supabase profile creation, student role, email verification sync, credit wallet, and role-based RLS foundation.
+- Staff workspace at `/admin`: student approval, opportunity publishing, credit package creation, percentage coupon creation, basic training programme publishing and task publishing.
+- Owner-only staff role assignment for Admin, Job Poster, Trainer, Recruiter, Task Manager and Finance Manager.
+- Coupon configuration for 0–100% discounts, start/expiry, total/per-student redemption limits, minimum spend and eligible packages.
+- Server-validated credit purchase orders, Bachs hosted checkout, signed webhook verification and idempotent credit fulfillment.
+- Server-side opportunity application flow with account approval checks and atomic credit deduction.
+- Database modules for training lessons/enrollments/assessments, managed tasks/assignments/submissions, student verification, earnings and withdrawals.
+- Profile field protection so students cannot edit email verification or account approval fields.
+- Vercel SPA/serverless configuration, environment template and deployment documentation.
+
+## Not yet production-ready
+- The first Owner account still needs to register and verify the configured email; see [Owner bootstrap](OWNER_BOOTSTRAP.md).
+- Bachs sandbox/live credentials and webhook signing secret must be entered in Vercel. Live collection depends on Bachs approval.
+- Lesson authoring, assessment grading, task assignment/review, KYC review, bank payout execution, and full role/permission administration need more UI and workflow testing.
+- The ₦50,000 student verification flow is represented in the database but does not yet have its complete payment and review experience.
+- Withdrawal requests are records only; no automatic bank transfer is performed.
+- Full end-to-end browser testing, accessibility review, production email deliverability, legal/privacy/terms pages, and payment reconciliation tests remain required before public launch.
+
+Do not advertise items marked not production-ready as active services.
