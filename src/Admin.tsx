@@ -11,7 +11,7 @@ type Package={id:string;name:string;credits:number;price_kobo:number;is_active:b
 type Verification={id:string;student_id:string;amount_kobo:number;status:string;created_at:string;reviewer_note:string|null;evidence_urls:string[]}
 type TaskRow={id:string;title:string;status:string;reward_kobo:number}
 type AssignmentRow={id:string;task_id:string;student_id:string;status:string;assigned_at:string;due_at:string|null}
-type SubmissionRow={id:string;assignment_id:string;student_id:string;submission_text:string;status:string;submitted_at:string;reviewer_feedback:string|null}\ntype WithdrawalRow={id:string;student_id:string;amount_kobo:number;bank_name:string;account_number:string;account_name:string;status:string;created_at:string;reviewer_note:string|null}\ntype AssessmentRow={id:string;program_id:string;title:string;is_published:boolean;pass_mark:number}
+type SubmissionRow={id:string;assignment_id:string;student_id:string;submission_text:string;status:string;submitted_at:string;reviewer_feedback:string|null}\ntype WithdrawalRow={id:string;student_id:string;amount_kobo:number;bank_name:string;account_number:string;account_name:string;status:string;created_at:string;reviewer_note:string|null}\ntype AssessmentRow={id:string;program_id:string;title:string;is_published:boolean;pass_mark:number}\ntype ApplicationRow={id:string;opportunity_id:string;student_id:string;status:string;created_at:string;cover_note:string|null}
 const money=(kobo:number)=>'₦'+(kobo/100).toLocaleString('en-NG')
 
 export default function AdminWorkspace(){
@@ -69,11 +69,11 @@ export default function AdminWorkspace(){
  const [assessmentMaxAttempts,setAssessmentMaxAttempts]=useState('3')
  const [assessmentProgramId,setAssessmentProgramId]=useState('')
  const [assessmentRows,setAssessmentRows]=useState<AssessmentRow[]>([])
- const [withdrawalRows,setWithdrawalRows]=useState<WithdrawalRow[]>([])
+ const [withdrawalRows,setWithdrawalRows]=useState<WithdrawalRow[]>([])\n const [applicationRows,setApplicationRows]=useState<ApplicationRow[]>([])
  const can=(...r:Role[])=>roles.some(role=>r.includes(role))
  async function refresh(){
   if(!supabase)return
-  const [p,o,c,k,staff,v,programs,tasks,assignments,submissions,assessments,withdrawals]=await Promise.all([
+  const [p,o,c,k,staff,v,programs,tasks,assignments,submissions,assessments,withdrawals,applications]=await Promise.all([
    supabase.from('profiles').select('id,full_name,email,university_name,department,account_status,created_at').order('created_at',{ascending:false}).limit(100),
    supabase.from('opportunities').select('id,title,status,category,created_at').order('created_at',{ascending:false}).limit(100),
    supabase.from('coupons').select('id,code,discount_percent,status,expires_at').order('created_at',{ascending:false}).limit(100),
