@@ -44,6 +44,7 @@ See [Vercel deployment](docs/VERCEL_DEPLOYMENT.md) for required environment vari
 
 - Staff workspace: `/admin`
 - Student wallet: `/credits`
+- Student learning: `/learning`
 - Bachs server endpoints: `/api/bachs/create-checkout` and `/api/bachs/webhook`
 - Vercel SPA/serverless configuration: `vercel.json`
 
