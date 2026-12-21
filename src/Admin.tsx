@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft,Check,Plus,ShieldCheck,Users,BriefcaseBusiness,Ticket,BookOpen,Wallet,ClipboardList } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
-type Role='owner'|'admin'|'recruiter'|'trainer'|'finance_manager'|'task_manager'
+type Role='owner'|'admin'|'job_poster'|'recruiter'|'trainer'|'finance_manager'|'task_manager'
 type Profile={id:string;full_name:string;email:string;university_name:string|null;department:string|null;account_status:string;created_at:string}
 type Opportunity={id:string;title:string;status:string;category:string|null;created_at:string}
 type Coupon={id:string;code:string;discount_percent:number;status:string;expires_at:string|null}
@@ -63,7 +63,7 @@ export default function AdminWorkspace(){
   const {data}=await supabase.from('user_roles').select('role').eq('user_id',session.user.id)
   const assigned=(data||[]).map(r=>r.role as Role)
   if(!active)return
-  setRoles(assigned);setAllowed(assigned.some(r=>['owner','admin','recruiter','trainer','finance_manager','task_manager'].includes(r)))
+  setRoles(assigned);setAllowed(assigned.some(r=>['owner','admin','job_poster','recruiter','trainer','finance_manager','task_manager'].includes(r)))
   if(assigned.length)await refresh()
   setLoading(false)
  }init();return()=>{active=false}},[])
