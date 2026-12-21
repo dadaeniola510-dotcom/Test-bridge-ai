@@ -31,11 +31,11 @@ Typography: Manrope for headings, Inter for interface text, IBM Plex Mono for te
 
 Development is on the `main` branch.
 
-The initial Supabase foundation is provisioned in the connected **Test bridge ai** project. The next implementation steps are the frontend scaffold, authentication flows, admin operations, wallet/payment services, and the training/task modules.
+The Vite/React application and Supabase foundation are provisioned in the connected **Test bridge ai** project. The current build includes student authentication/workspace, staff operations, credit wallet and coupons, Bachs checkout/webhooks, opportunity applications, training catalogue/lessons, and verification checkout.
 
 ## Security
 
-Never commit Supabase service-role keys, Paystack secret keys, or other private credentials. Privileged actions must run server-side, with RLS enabled on exposed tables.
+Never commit Supabase service-role keys, Bachs API keys, webhook secrets, or other private credentials. Privileged actions must run server-side, with RLS enabled on exposed tables.
 
 
 ## Product modules and deployment
@@ -45,6 +45,7 @@ See [Vercel deployment](docs/VERCEL_DEPLOYMENT.md) for required environment vari
 - Staff workspace: `/admin`
 - Student wallet: `/credits`
 - Student learning: `/learning`
+- Student identity verification: `/verification`
 - Bachs server endpoints: `/api/bachs/create-checkout` and `/api/bachs/webhook`
 - Vercel SPA/serverless configuration: `vercel.json`
 
