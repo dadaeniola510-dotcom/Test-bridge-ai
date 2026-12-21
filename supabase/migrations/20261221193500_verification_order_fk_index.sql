@@ -1,0 +1,1 @@
+create index if not exists verification_payment_orders_verification_id_idx on public.verification_payment_orders(verification_id);
