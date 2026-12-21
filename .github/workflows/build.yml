@@ -21,5 +21,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Typecheck and build
+      - name: Typecheck frontend and build
         run: npm run build
+      - name: Typecheck Vercel API functions
+        run: npm run typecheck:api
