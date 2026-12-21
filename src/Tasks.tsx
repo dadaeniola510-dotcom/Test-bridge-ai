@@ -28,7 +28,8 @@ export default function TasksPage(){
   const [a,s,e,w]=await Promise.all([
    supabase.from('task_assignments').select('id,status,assigned_at,due_at,task:work_tasks(id,title,description,instructions,reward_kobo,deadline)').eq('student_id',session.user.id).order('assigned_at',{ascending:false}),
    supabase.from('task_submissions').select('id,assignment_id,submission_text,status,submitted_at').eq('student_id',session.user.id).order('submitted_at',{ascending:false}),
-   supabase.from('earnings_ledger').select('id,amount_kobo,status,description,created_at').eq('student_id',session.user.id).order('created_at',{ascending:false}).limit(20)
+   supabase.from('earnings_ledger').select('id,amount_kobo,status,description,created_at').eq('student_id',session.user.id).order('created_at',{ascending:false}).limit(20),
+   supabase.from('withdrawal_requests').select('id,amount_kobo,status,bank_name,account_name,created_at,reviewer_note').eq('student_id',session.user.id).order('created_at',{ascending:false}).limit(20)
   ])
   if(!active)return
   if(a.error)setError(a.error.message)
