@@ -16,7 +16,7 @@
 - The first Owner account still needs to register and verify the configured email; see [Owner bootstrap](OWNER_BOOTSTRAP.md).
 - Bachs sandbox/live credentials and webhook signing secret must be entered in Vercel. Live collection depends on Bachs approval.
 - Lesson authoring, assessment grading, task assignment/review, KYC review, bank payout execution, and full role/permission administration need more UI and workflow testing.
-- The ₦50,000 student verification flow is represented in the database but does not yet have its complete payment and review experience.
+- The ₦50,000 Bachs verification checkout and staff approval/rejection queue are implemented. Identity document upload, secure evidence storage and a full KYC review checklist still need completion.
 - Withdrawal requests are records only; no automatic bank transfer is performed.
 - Full end-to-end browser testing, accessibility review, production email deliverability, legal/privacy/terms pages, and payment reconciliation tests remain required before public launch.
 
