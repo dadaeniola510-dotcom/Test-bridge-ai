@@ -1,6 +1,7 @@
 # TASKBRIDGE AI — Vercel deployment
 
 ## Architecture
+- Runtime: Node.js 22 or newer (repository includes `.nvmrc` and a package engine requirement).
 - Frontend: Vite + React SPA, build output `dist`.
 - Server endpoints: Vercel Node.js Functions under `api/`.
 - Database/auth: Supabase.
