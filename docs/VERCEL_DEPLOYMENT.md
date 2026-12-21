@@ -17,7 +17,7 @@ Add these in **Project → Settings → Environment Variables** for Preview and 
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Browser build | Supabase publishable/legacy anon key |
 | `SUPABASE_URL` | Server only | Same Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only | Privileged server-side database access |
-| `BACHS_API_KEY` | Server only | Bachs sandbox key first; live key after approval |
+| `BACHS_API_KEY` | Server only | Bachs sandbox key first; live key after approval. Grant `payments:write`, `connected_accounts:write`, `transfers:write`, and `payouts:write`. |
 | `BACHS_WEBHOOK_SECRET` | Server only | Bachs webhook signing secret |
 | `BACHS_ENV` | Server only | `sandbox` or `live` |
 | `APP_URL` | Server only | Deployed origin, e.g. `https://taskbridge-ai.vercel.app` |
@@ -32,7 +32,7 @@ Add these in **Project → Settings → Environment Variables** for Preview and 
 5. Deploy and complete a sandbox credit purchase. Confirm the webhook delivery and wallet ledger entry before enabling live payments.
 6. After Bachs approves your business, replace the sandbox key with the live key and set `BACHS_ENV=live`. Configure the live webhook and signing secret separately.
 
-The browser return URL is only a display hint. **The signed webhook is the source of truth for wallet crediting.** The webhook checks signature freshness, currency, amount, order status and duplicate fulfillment.
+The browser return URL is only a display hint. **The signed webhook is the source of truth for wallet crediting and Bachs Connect payout completion.** The webhook checks signature freshness, currency, amount, order status and duplicate fulfillment. Student payouts use Bachs Connect: each student creates a connected account, adds their own bank on a Bachs-hosted `payout_destination` page, and TaskBridge funds the account and creates a payout from the server.
 
 ## Supabase Auth
 - Set the Site URL to your Vercel production URL.
@@ -49,4 +49,4 @@ The browser return URL is only a display hint. **The signed webhook is the sourc
 6. Test registration, email confirmation, approval, free applications, credit applications, coupon redemption, Bachs sandbox checkout, and webhook fulfillment with separate student and staff accounts.
 
 ## Current boundaries
-Bachs credit and verification checkout, plus wallet and verification fulfillment, are implemented as Vercel functions. The database includes training, assessment, task, verification, earnings and withdrawal modules. Some of their staff/student workflows are still being completed. Withdrawals are records only; no bank transfer is executed automatically. Bachs Connect marketplace payouts require an approved business account and separate payout implementation. Do not open live payment collection until sandbox webhook tests pass.
+Bachs credit and verification checkout, plus wallet and verification fulfillment, are implemented as Vercel functions. The database includes training, assessment, task, verification, earnings and withdrawal modules. Some of their staff/student workflows are still being completed. Withdrawals are records only; no bank transfer is executed automatically. Bachs Connect live payouts require the TaskBridge business account to be approved and the required API scopes enabled. Sandbox payouts are simulated. Do not open live payment collection until sandbox webhook tests pass.
