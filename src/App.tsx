@@ -41,10 +41,13 @@ function Workspace(){
   if(!supabase)return
   setApplying(opportunityId);setActionError('');setActionMessage('')
   try{
-   const {data,error}=await supabase.rpc('apply_for_opportunity',{p_opportunity_id:opportunityId,p_cover_note:null})
-   if(error)throw error
+   const {data:{session}}=await supabase.auth.getSession()
+   if(!session)throw new Error('Sign in again to apply.')
+   const response=await fetch('/api/applications/apply',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.access_token}`},body:JSON.stringify({opportunityId})})
+   const data=await response.json()
+   if(!response.ok)throw new Error(data.error||'Could not submit application.')
    setActionMessage('Your application has been submitted.')
-   const {data:rows}=await supabase.from('applications').select('id,status,created_at,opportunity:opportunities(title)').eq('student_id',(await supabase.auth.getUser()).data.user?.id||'').order('created_at',{ascending:false}).limit(4)
+   const {data:rows}=await supabase.from('applications').select('id,status,created_at,opportunity:opportunities(title)').eq('student_id',session.user.id).order('created_at',{ascending:false}).limit(4)
    setApps((rows||[]) as unknown as Application[])
    if(data?.balance_after!==undefined)setBalance(Number(data.balance_after))
   }catch(error){setActionError(error instanceof Error?error.message:'Could not submit application.')}
