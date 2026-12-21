@@ -36,3 +36,15 @@ The initial Supabase foundation is provisioned in the connected **Test bridge ai
 ## Security
 
 Never commit Supabase service-role keys, Paystack secret keys, or other private credentials. Privileged actions must run server-side, with RLS enabled on exposed tables.
+
+
+## Product modules and deployment
+
+See [Vercel deployment](docs/VERCEL_DEPLOYMENT.md) for required environment variables, Bachs setup, webhook configuration, and Supabase Auth redirect settings. See [Product status](docs/PRODUCT_STATUS.md) for what is implemented versus what still needs production completion.
+
+- Staff workspace: `/admin`
+- Student wallet: `/credits`
+- Bachs server endpoints: `/api/bachs/create-checkout` and `/api/bachs/webhook`
+- Vercel SPA/serverless configuration: `vercel.json`
+
+All development continues on `main`. Do not expose server-only keys in browser variables.
