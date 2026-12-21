@@ -47,4 +47,4 @@ See [Vercel deployment](docs/VERCEL_DEPLOYMENT.md) for required environment vari
 - Bachs server endpoints: `/api/bachs/create-checkout` and `/api/bachs/webhook`
 - Vercel SPA/serverless configuration: `vercel.json`
 
-All development continues on `main`. Do not expose server-only keys in browser variables.
+All development continues on `main`. Do not expose server-only keys in browser variables. CI runs frontend build checks and TypeScript checks for Vercel API functions.
