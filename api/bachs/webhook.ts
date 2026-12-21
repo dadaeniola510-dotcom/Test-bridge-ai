@@ -105,6 +105,7 @@ export default async function handler(req:RawRequest,res:HandlerResponse){
     if(currency!=='NGN')return res.status(400).json({error:'Unexpected payment currency'})
     const admin=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_SERVICE_ROLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}})
     const amountKobo=toKobo(data.amount)
+    if(!reference&&!checkoutId)return res.status(400).json({error:'Webhook has no checkout reference'})
     let verificationQuery=admin.from('verification_payment_orders').select('id,order_reference,status').limit(1)
     if(reference)verificationQuery=verificationQuery.eq('order_reference',reference)
     else if(checkoutId)verificationQuery=verificationQuery.eq('checkout_id',checkoutId)
