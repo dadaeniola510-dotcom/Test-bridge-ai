@@ -66,13 +66,27 @@ export default async function handler(req:RawRequest,res:HandlerResponse){
     const currency=String(data.currency || '').toUpperCase()
     if(currency!=='NGN')return res.status(400).json({error:'Unexpected payment currency'})
     const admin=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_SERVICE_ROLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}})
+    const amountKobo=toKobo(data.amount)
+    let verificationQuery=admin.from('verification_payment_orders').select('id,order_reference,status').limit(1)
+    if(reference)verificationQuery=verificationQuery.eq('order_reference',reference)
+    else if(checkoutId)verificationQuery=verificationQuery.eq('checkout_id',checkoutId)
+    const {data:verificationOrder}=await verificationQuery.maybeSingle()
+    if(verificationOrder || reference.startsWith('TBV-')){
+      const {data:fulfilled,error:fulfilError}=await admin.rpc('api_fulfill_verification_payment',{
+        p_reference:reference,
+        p_checkout_id:checkoutId || null,
+        p_event_id:String(event.id || `${type}:${checkoutId}`),
+        p_paid_kobo:amountKobo
+      })
+      if(fulfilError)return res.status(500).json({error:'Verification payment received but review status needs reconciliation'})
+      return res.status(200).json({received:true,processed:Boolean(fulfilled),reference:reference||verificationOrder?.order_reference})
+    }
     let query=admin.from('credit_purchase_orders').select('id,order_reference,amount_due_kobo,status').limit(1)
     if(reference)query=query.eq('order_reference',reference)
     else if(checkoutId)query=query.eq('provider_reference',checkoutId)
     else return res.status(400).json({error:'Webhook has no checkout reference'})
     const {data:order,error:lookupError}=await query.maybeSingle()
     if(lookupError || !order)return res.status(404).json({error:'Purchase order not found'})
-    const amountKobo=toKobo(data.amount)
     const {data:fulfilled,error:fulfilError}=await admin.rpc('api_fulfill_credit_purchase',{
       p_order_id:order.id,
       p_event_id:String(event.id || `${type}:${checkoutId}`),
