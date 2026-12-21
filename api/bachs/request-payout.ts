@@ -36,7 +36,7 @@ export default async function handler(req:Req,res:Res){
   const payout=await payoutResponse.json().catch(()=>({}))
   if(!payoutResponse.ok||typeof payout.id!=='string'){
    if(payoutResponse.status>=500){
-    await db.from('withdrawal_requests').update({status:'processing',provider_transfer_id:transfer.id,provider_reference:`TBW-${requestId}`,reviewer_note:'Bachs payout response was uncertain. The transfer is recorded; the payout is being reconciled by its idempotent reference.'}).eq('id',requestId)
+    await db.from('withdrawal_requests').update({status:'processing',provider_transfer_id:transfer.id,provider_reference:`TBW-${requestId}`,reviewer_note:'Bachs payout response was uncertain. The transfer is recorded; the payout is being reconciled by its idempotent reference.'}).eq('id',requestId).eq('status','pending')
     return res.status(202).json({status:'processing',message:'Bachs is confirming the payout request. Your earnings remain reserved while it is reconciled.'})
    }
    const sweep=await fetch(`${base}/v1/transfers`,{method:'POST',headers:{Authorization:`Bearer ${bachsKey}`,'X-Account-Id':account.bachs_account_id,'Content-Type':'application/json',Accept:'application/json','Idempotency-Key':`taskbridge-${requestId}-sweep`},body:JSON.stringify({destination:'self',amount:money(amountKobo),currency:'NGN',description:'Return failed TASKBRIDGE withdrawal'})})
