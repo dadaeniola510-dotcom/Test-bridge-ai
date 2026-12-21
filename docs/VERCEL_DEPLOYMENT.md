@@ -37,7 +37,7 @@ The browser return URL is only a display hint. **The signed webhook is the sourc
 - Set the Site URL to your Vercel production URL.
 - Add production and preview URLs to the Supabase Auth redirect allow-list.
 - Configure email confirmation and SMTP before inviting students.
-- The configured first Owner email is `nancyandersonok908@gmail.com`. Register and verify that address, then follow [Owner bootstrap](OWNER_BOOTSTRAP.md). Do not share OTPs or magic links.
+- The configured first Owner email is `nancyandersonok908@gmail.com`. Register and verify that address; the database confirmation trigger assigns Owner only after the mailbox is verified. See [Owner bootstrap](OWNER_BOOTSTRAP.md). Do not share OTPs or magic links.
 
 ## Deploy
 1. Import [dadaeniola510-dotcom/Test-bridge-ai](https://github.com/dadaeniola510-dotcom/Test-bridge-ai) into Vercel.
