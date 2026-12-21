@@ -32,4 +32,5 @@ export default async function handler(req:Req,res:Res){
   const {data:result,error:gradeError}=await db.rpc('api_grade_assessment',{p_student_id:user.id,p_assessment_id:assessmentId,p_answers:answers})
   if(gradeError)return res.status(400).json({error:gradeError.message})
   return res.status(200).json({result})
-
+ }catch(error){return res.status(500).json({error:error instanceof Error?error.message:'Assessment request failed.'})}
+}
