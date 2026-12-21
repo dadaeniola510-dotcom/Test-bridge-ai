@@ -5,11 +5,18 @@ import { supabase } from './lib/supabase'
 
 type Assignment={id:string;status:string;assigned_at:string;due_at:string|null;task:{id:string;title:string;description:string;instructions:string;reward_kobo:number;deadline:string|null}|null}
 type Submission={id:string;assignment_id:string;submission_text:string;status:string;submitted_at:string}
-type Earning={id:string;amount_kobo:number;status:string;description:string;created_at:string}\ntype Withdrawal={id:string;amount_kobo:number;status:string;bank_name:string;account_name:string;created_at:string;reviewer_note:string|null}
+type Earning={id:string;amount_kobo:number;status:string;description:string;created_at:string}
+type Withdrawal={id:string;amount_kobo:number;status:string;bank_name:string;account_name:string;created_at:string;reviewer_note:string|null}
 export default function TasksPage(){
  const [assignments,setAssignments]=useState<Assignment[]>([])
  const [submissions,setSubmissions]=useState<Submission[]>([])
- const [earnings,setEarnings]=useState<Earning[]>([])\n const [withdrawals,setWithdrawals]=useState<Withdrawal[]>([])\n const [availableKobo,setAvailableKobo]=useState(0)\n const [bankName,setBankName]=useState('')\n const [accountNumber,setAccountNumber]=useState('')\n const [accountName,setAccountName]=useState('')\n const [amountNaira,setAmountNaira]=useState('')
+ const [earnings,setEarnings]=useState<Earning[]>([])
+ const [withdrawals,setWithdrawals]=useState<Withdrawal[]>([])
+ const [availableKobo,setAvailableKobo]=useState(0)
+ const [bankName,setBankName]=useState('')
+ const [accountNumber,setAccountNumber]=useState('')
+ const [accountName,setAccountName]=useState('')
+ const [amountNaira,setAmountNaira]=useState('')
  const [drafts,setDrafts]=useState<Record<string,string>>({})
  const [busy,setBusy]=useState('')
  const [error,setError]=useState('')
@@ -27,7 +34,9 @@ export default function TasksPage(){
   if(a.error)setError(a.error.message)
   setAssignments((a.data||[]) as unknown as Assignment[])
   setSubmissions((s.data||[]) as Submission[])
-  setEarnings((e.data||[]) as Earning[]);setWithdrawals((w.data||[]) as Withdrawal[])\n  const {data:{session:currentSession}}=await supabase.auth.getSession()\n  if(currentSession){const wr=await fetch('/api/withdrawals/manage',{headers:{Authorization:`Bearer ${currentSession.access_token}`}});const wp=await wr.json();if(wr.ok)setAvailableKobo(Number(wp.availableKobo||0))}
+  setEarnings((e.data||[]) as Earning[]);setWithdrawals((w.data||[]) as Withdrawal[])
+  const {data:{session:currentSession}}=await supabase.auth.getSession()
+  if(currentSession){const wr=await fetch('/api/withdrawals/manage',{headers:{Authorization:`Bearer ${currentSession.access_token}`}});const wp=await wr.json();if(wr.ok)setAvailableKobo(Number(wp.availableKobo||0))}
  }load();return()=>{active=false}},[])
  async function requestWithdrawal(){
   if(!supabase)return
@@ -41,7 +50,8 @@ export default function TasksPage(){
    setNotice('Withdrawal request submitted. Finance will review and process your bank transfer.')
    setAmountNaira('');setBankName('');setAccountNumber('');setAccountName('')
    const {data}=await supabase.from('withdrawal_requests').select('id,amount_kobo,status,bank_name,account_name,created_at,reviewer_note').eq('student_id',session.user.id).order('created_at',{ascending:false}).limit(20)
-   setWithdrawals((data||[]) as Withdrawal[])\n   const balanceResponse=await fetch('/api/withdrawals/manage',{headers:{Authorization:`Bearer ${session.access_token}`}});const balancePayload=await balanceResponse.json();if(balanceResponse.ok)setAvailableKobo(Number(balancePayload.availableKobo||0))
+   setWithdrawals((data||[]) as Withdrawal[])
+   const balanceResponse=await fetch('/api/withdrawals/manage',{headers:{Authorization:`Bearer ${session.access_token}`}});const balancePayload=await balanceResponse.json();if(balanceResponse.ok)setAvailableKobo(Number(balancePayload.availableKobo||0))
   }catch(e){setError(e instanceof Error?e.message:'Could not submit withdrawal request.')}
   setBusy('')
  }
