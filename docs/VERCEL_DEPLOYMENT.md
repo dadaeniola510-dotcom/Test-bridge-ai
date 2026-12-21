@@ -17,7 +17,7 @@ Add these in **Project → Settings → Environment Variables** for Preview and 
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Browser build | Supabase publishable/legacy anon key |
 | `SUPABASE_URL` | Server only | Same Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only | Privileged server-side database access |
-| `BACHS_API_KEY` | Server only | Bachs sandbox key first; live key after approval. Grant `payments:write`, `connected_accounts:write`, `transfers:write`, and `payouts:write`. |
+| `BACHS_API_KEY` | Server only | Bachs sandbox key first; live key after approval. Grant `payments:write`, `connected_accounts:write`, `transfers:write`, `payouts:read`, and `payouts:write`. |
 | `BACHS_WEBHOOK_SECRET` | Server only | Bachs webhook signing secret |
 | `BACHS_ENV` | Server only | `sandbox` or `live` |
 | `APP_URL` | Server only | Deployed origin, e.g. `https://taskbridge-ai.vercel.app` |
