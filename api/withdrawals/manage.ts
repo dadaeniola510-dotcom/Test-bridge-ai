@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 type Req={method?:string;headers:Record<string,string|string[]|undefined>;body?:any}
 type Res={status:(code:number)=>Res;json:(body:unknown)=>void}
 export default async function handler(req:Req,res:Res){
- if(!['POST','PATCH'].includes(req.method||''))return res.status(405).json({error:'Method not allowed'})
+ if(!['GET','POST','PATCH'].includes(req.method||''))return res.status(405).json({error:'Method not allowed'})
  try{
   const h=req.headers.authorization,auth=Array.isArray(h)?h[0]:h,token=auth?.startsWith('Bearer ')?auth.slice(7):''
   if(!token)return res.status(401).json({error:'Sign in to continue.'})
@@ -12,6 +12,16 @@ export default async function handler(req:Req,res:Res){
   const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}})
   const {data:{user},error:authError}=await db.auth.getUser(token)
   if(authError||!user)return res.status(401).json({error:'Your session has expired.'})
+  if(req.method==='GET'){
+   const [{data:ledger,error:ledgerError},{data:requests,error:requestError}]=await Promise.all([
+    db.from('earnings_ledger').select('amount_kobo,entry_type,status').eq('student_id',user.id),
+    db.from('withdrawal_requests').select('id,amount_kobo,status,bank_name,account_name,created_at,reviewer_note').eq('student_id',user.id).order('created_at',{ascending:false}).limit(30)
+   ])
+   if(ledgerError||requestError)return res.status(400).json({error:ledgerError?.message||requestError?.message})
+   const earned=(ledger||[]).filter(x=>['earning','adjustment'].includes(x.entry_type)&&x.status==='available').reduce((n,x)=>n+Number(x.amount_kobo),0)
+   const reserved=(ledger||[]).filter(x=>x.entry_type==='withdrawal'&&['pending','paid'].includes(x.status)).reduce((n,x)=>n+Number(x.amount_kobo),0)
+   return res.status(200).json({availableKobo:Math.max(0,earned-reserved),withdrawals:requests||[]})
+  }
   if(req.method==='POST'){
    const amount=Math.round(Number(req.body?.amountNaira)*100)
    if(!Number.isSafeInteger(amount)||amount<100000)return res.status(400).json({error:'Minimum withdrawal is ₦1,000.'})
