@@ -1,0 +1,30 @@
+declare const process: { env: Record<string,string|undefined> }
+import { createClient } from '@supabase/supabase-js'
+type Req={method?:string;headers:Record<string,string|string[]|undefined>;body?:any}
+type Res={status:(code:number)=>Res;json:(body:unknown)=>void}
+export default async function handler(req:Req,res:Res){
+ if(!['POST','PATCH'].includes(req.method||''))return res.status(405).json({error:'Method not allowed'})
+ try{
+  const h=req.headers.authorization,auth=Array.isArray(h)?h[0]:h,token=auth?.startsWith('Bearer ')?auth.slice(7):''
+  if(!token)return res.status(401).json({error:'Sign in to continue.'})
+  const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY
+  if(!url||!key)return res.status(500).json({error:'Server configuration is incomplete.'})
+  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}})
+  const {data:{user},error:authError}=await db.auth.getUser(token)
+  if(authError||!user)return res.status(401).json({error:'Your session has expired.'})
+  if(req.method==='POST'){
+   const amount=Math.round(Number(req.body?.amountNaira)*100)
+   if(!Number.isSafeInteger(amount)||amount<100000)return res.status(400).json({error:'Minimum withdrawal is ₦1,000.'})
+   const {data,error}=await db.rpc('api_create_withdrawal',{p_student_id:user.id,p_amount_kobo:amount,p_bank_name:String(req.body?.bankName||''),p_account_number:String(req.body?.accountNumber||''),p_account_name:String(req.body?.accountName||'')})
+   if(error)return res.status(400).json({error:error.message})
+   return res.status(201).json(data)
+  }
+  const {data:roles}=await db.from('user_roles').select('role').eq('user_id',user.id)
+  if(!(roles||[]).some(r=>['owner','admin','finance_manager'].includes(r.role)))return res.status(403).json({error:'Finance access is required.'})
+  const requestId=String(req.body?.requestId||''),status=String(req.body?.status||'')
+  if(!requestId||!['processing','paid','rejected'].includes(status))return res.status(400).json({error:'Invalid withdrawal review.'})
+  const {data,error}=await db.rpc('api_review_withdrawal',{p_reviewer_id:user.id,p_request_id:requestId,p_status:status,p_note:String(req.body?.note||'')})
+  if(error)return res.status(400).json({error:error.message})
+  return res.status(200).json(data)
+ }catch(error){return res.status(500).json({error:error instanceof Error?error.message:'Withdrawal request failed.'})}
+}
