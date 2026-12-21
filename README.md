@@ -45,8 +45,10 @@ See [Vercel deployment](docs/VERCEL_DEPLOYMENT.md) for required environment vari
 - Staff workspace: `/admin`
 - Student wallet: `/credits`
 - Student learning: `/learning`
+- Student tasks and earnings: `/tasks`
 - Student identity verification: `/verification`
-- Bachs server endpoints: `/api/bachs/create-checkout` and `/api/bachs/webhook`
+- Bachs server endpoints: `/api/bachs/create-checkout`, `/api/bachs/create-verification-checkout` and `/api/bachs/webhook`
+- Server-side application and task review endpoints: `/api/applications/apply` and `/api/tasks/review`
 - Vercel SPA/serverless configuration: `vercel.json`
 
 All development continues on `main`. Do not expose server-only keys in browser variables. CI runs frontend build checks and TypeScript checks for Vercel API functions.
