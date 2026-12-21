@@ -69,14 +69,18 @@ export default async function handler(req:RawRequest,res:HandlerResponse){
       }
       const payoutId=String(data.id||data.payout_id||'')
       const reference=String(data.reference||'')
-      let requestQuery=admin.from('withdrawal_requests').select('id,student_id,amount_kobo,provider_reference,status').eq('provider','bachs_connect').limit(1)
-      if(payoutId)requestQuery=requestQuery.eq('provider_reference',payoutId)
-      else if(reference.startsWith('TBW-'))requestQuery=requestQuery.eq('id',reference.slice(4))
-      else return res.status(200).json({received:true,processed:false,reason:'Payout event has no matching reference.'})
-      const {data:withdrawal}=await requestQuery.maybeSingle()
+      let withdrawal:any=null
+      if(payoutId){
+        const {data}=await admin.from('withdrawal_requests').select('id,student_id,amount_kobo,provider_reference,status').eq('provider','bachs_connect').eq('provider_reference',payoutId).maybeSingle()
+        withdrawal=data
+      }
+      if(!withdrawal&&reference.startsWith('TBW-')){
+        const {data}=await admin.from('withdrawal_requests').select('id,student_id,amount_kobo,provider_reference,status').eq('provider','bachs_connect').eq('id',reference.slice(4)).maybeSingle()
+        withdrawal=data
+      }
       if(!withdrawal)return res.status(200).json({received:true,processed:false,reason:'Withdrawal request is not yet linked to this payout.'})
       if(type==='payout.paid'){
-        await admin.from('withdrawal_requests').update({status:'paid',processed_at:new Date().toISOString(),reviewer_note:'Bachs confirmed that the bank payout was paid.'}).eq('id',withdrawal.id).eq('status','processing')
+        await admin.from('withdrawal_requests').update({status:'paid',processed_at:new Date().toISOString(),reviewer_note:'Bachs confirmed that the bank payout was paid.'}).eq('id',withdrawal.id)
         await admin.from('earnings_ledger').update({status:'paid'}).eq('withdrawal_request_id',withdrawal.id)
         return res.status(200).json({received:true,processed:true,status:'paid'})
       }
