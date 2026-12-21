@@ -37,7 +37,19 @@ function Workspace(){
  const [profile,setProfile]=useState<Profile|null>(null),[balance,setBalance]=useState<number|null>(null),[opportunities,setOpportunities]=useState<Opportunity[]>([]),[apps,setApps]=useState<Application[]>([]),[loading,setLoading]=useState(true),[email,setEmail]=useState('')
  useEffect(()=>{let live=true;async function load(){if(!supabase){setLoading(false);return}const {data:{session}}=await supabase.auth.getSession();if(!session){setLoading(false);return}setEmail(session.user.email||'');const [p,w,o,a]=await Promise.all([supabase.from('profiles').select('full_name,email,account_status,department,academic_level').eq('id',session.user.id).maybeSingle(),supabase.from('credit_accounts').select('balance').eq('user_id',session.user.id).maybeSingle(),supabase.from('opportunities').select('id,title,category,work_mode,pricing_mode,credit_cost').eq('status','published').order('published_at',{ascending:false}).limit(4),supabase.from('applications').select('id,status,created_at,opportunity:opportunities(title)').eq('student_id',session.user.id).order('created_at',{ascending:false}).limit(4)]);if(!live)return;if(p.data)setProfile(p.data as Profile);if(w.data)setBalance(Number(w.data.balance));if(o.data)setOpportunities(o.data as Opportunity[]);if(a.data)setApps(a.data as unknown as Application[]);setLoading(false)}load();return()=>{live=false}},[])
  async function signout(){await supabase?.auth.signOut();location.href='/'}
- async function applyForOpportunity(opportunityId:string){if(!supabase)return;setApplying(opportunityId);setActionError('');setActionMessage('');const {data,error}=await supabase.rpc('apply_for_opportunity',{p_opportunity_id:opportunityId,p_cover_note:null});if(error)setActionError(error.message);else{setActionMessage('Your application has been submitted.');const {data:rows}=await supabase.from('applications').select('id,status,created_at,opportunity:opportunities(title)').eq('student_id',(await supabase.auth.getUser()).data.user?.id||'').order('created_at',{ascending:false}).limit(4);setApps((rows||[]) as unknown as Application[]);if(data?.balance_after!==undefined)setBalance(Number(data.balance_after));}setApplying(null)}
+ async function applyForOpportunity(opportunityId:string){
+  if(!supabase)return
+  setApplying(opportunityId);setActionError('');setActionMessage('')
+  try{
+   const {data,error}=await supabase.rpc('apply_for_opportunity',{p_opportunity_id:opportunityId,p_cover_note:null})
+   if(error)throw error
+   setActionMessage('Your application has been submitted.')
+   const {data:rows}=await supabase.from('applications').select('id,status,created_at,opportunity:opportunities(title)').eq('student_id',(await supabase.auth.getUser()).data.user?.id||'').order('created_at',{ascending:false}).limit(4)
+   setApps((rows||[]) as unknown as Application[])
+   if(data?.balance_after!==undefined)setBalance(Number(data.balance_after))
+  }catch(error){setActionError(error instanceof Error?error.message:'Could not submit application.')}
+  finally{setApplying(null)}
+ }
  if(loading)return <div className="loading-screen">Loading your workspace…</div>
  if(!supabase||!email)return <Navigate to="/login" replace/>
  const approved=profile?.account_status==='approved'
