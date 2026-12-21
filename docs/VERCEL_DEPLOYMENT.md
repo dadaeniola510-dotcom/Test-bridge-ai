@@ -25,10 +25,10 @@ Add these in **Project → Settings → Environment Variables** for Preview and 
 **Never prefix service-role keys, Bachs API keys, or webhook secrets with `VITE_`.** Vite variables are included in public browser code.
 
 ## Bachs setup
-1. Start with a Bachs sandbox secret key with the `payments:write` scope.
+1. Start with a Bachs sandbox secret key with `payments:write`, `connected_accounts:write`, `transfers:write`, and `payouts:write` scopes.
 2. Set `BACHS_ENV=sandbox` and `BACHS_API_KEY=sk_sandbox_...`.
 3. In the Bachs Developer Portal, create a webhook pointing to `https://YOUR_DOMAIN/api/bachs/webhook`.
-4. Subscribe to `checkout.completed` and `collection.succeeded`, then copy the endpoint signing secret into `BACHS_WEBHOOK_SECRET`.
+4. Set the webhook event source to `all` (or include both Payments and Connect), subscribe to `checkout.completed`, `collection.succeeded`, `payout_destination.approved`, `payout.paid`, and `payout.failed`, then copy the endpoint signing secret into `BACHS_WEBHOOK_SECRET`.
 5. Deploy and complete a sandbox credit purchase. Confirm the webhook delivery and wallet ledger entry before enabling live payments.
 6. After Bachs approves your business, replace the sandbox key with the live key and set `BACHS_ENV=live`. Configure the live webhook and signing secret separately.
 
@@ -49,4 +49,4 @@ The browser return URL is only a display hint. **The signed webhook is the sourc
 6. Test registration, email confirmation, approval, free applications, credit applications, coupon redemption, Bachs sandbox checkout, and webhook fulfillment with separate student and staff accounts.
 
 ## Current boundaries
-Bachs credit and verification checkout, plus wallet and verification fulfillment, are implemented as Vercel functions. The database includes training, assessment, task, verification, earnings and withdrawal modules. Some of their staff/student workflows are still being completed. Withdrawals are records only; no bank transfer is executed automatically. Bachs Connect live payouts require the TaskBridge business account to be approved and the required API scopes enabled. Sandbox payouts are simulated. Do not open live payment collection until sandbox webhook tests pass.
+Bachs credit and verification checkout, plus wallet and verification fulfillment, are implemented as Vercel functions. The database includes training, assessment, task, verification, earnings and withdrawal modules. Bachs Connect onboarding and payout requests are implemented; live transfers require an approved TaskBridge Bachs business account and the required API scopes. Sandbox payouts are simulated. Payout success/failure must be tested with real Bachs sandbox webhook deliveries before live use. Do not open live payment collection until sandbox webhook tests pass.
