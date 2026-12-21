@@ -1,6 +1,6 @@
 import { useEffect,useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft,ShieldCheck,Clock3,CheckCircle2,ArrowUpRight } from 'lucide-react'
+import { ArrowLeft,ShieldCheck,CheckCircle2,ArrowUpRight } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type Verification={id:string;verification_type:string;amount_kobo:number;status:string;created_at:string;reviewer_note:string|null}
