@@ -9,7 +9,9 @@ export default function VerificationPage(){
  const [email,setEmail]=useState('')
  const [busy,setBusy]=useState(false)
  const [error,setError]=useState('')
- const [notice,setNotice]=useState('')\n const [evidence,setEvidence]=useState<File|null>(null)\n const [uploading,setUploading]=useState(false)
+ const [notice,setNotice]=useState('')
+ const [evidence,setEvidence]=useState<File|null>(null)
+ const [uploading,setUploading]=useState(false)
  useEffect(()=>{let active=true;async function load(){
   if(!supabase)return
   const {data:{session}}=await supabase.auth.getSession()
