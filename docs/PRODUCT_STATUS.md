@@ -3,7 +3,8 @@
 ## Implemented
 - Public landing page, student registration/login and student workspace.
 - Supabase profile creation, student role, email verification sync, credit wallet, and role-based RLS foundation.
-- Staff workspace at `/admin`: student approval, opportunity publishing, credit package creation, percentage coupon creation, basic training programme publishing and task publishing.
+- Staff workspace at `/admin`: student approval, opportunity publishing, credit package creation, full percentage coupon rules, training programme and lesson authoring, and basic task publishing.
+- Student learning catalogue at `/learning`, with approved-student enrollment and enrolled-only lesson access.
 - Owner-only staff role assignment for Admin, Job Poster, Trainer, Recruiter, Task Manager and Finance Manager.
 - Coupon configuration for 0–100% discounts, start/expiry, total/per-student redemption limits, minimum spend and eligible packages.
 - Server-validated credit purchase orders, Bachs hosted checkout, signed webhook verification and idempotent credit fulfillment.
