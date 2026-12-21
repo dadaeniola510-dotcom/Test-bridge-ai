@@ -26,7 +26,7 @@ export default async function handler(req:Req,res:Res){
   const transfer=await transferResponse.json().catch(()=>({}))
   if(!transferResponse.ok||typeof transfer.id!=='string'){
    if(transferResponse.status>=500){
-    await db.from('withdrawal_requests').update({status:'processing',provider_reference:`TBW-${requestId}`,reviewer_note:'Bachs transfer response was uncertain. Funds remain reserved while the platform reconciles the idempotent transfer.'}).eq('id',requestId)
+    await db.from('withdrawal_requests').update({status:'processing',provider_reference:`TBW-${requestId}`,reviewer_note:'Bachs transfer response was uncertain. Funds remain reserved while the platform reconciles the idempotent transfer.'}).eq('id',requestId).eq('status','pending')
     return res.status(202).json({status:'processing',message:'Bachs is reconciling your transfer. Your earnings remain reserved to prevent duplicate payment.'})
    }
    await db.rpc('api_fail_bachs_withdrawal',{p_request_id:requestId,p_note:transfer?.message||'Bachs could not fund the connected payout account.'})
@@ -45,10 +45,10 @@ export default async function handler(req:Req,res:Res){
     await db.rpc('api_fail_bachs_withdrawal',{p_request_id:requestId,p_note:payout?.message||'Bachs payout was refused; funds were returned to the platform.'})
     return res.status(502).json({error:payout?.message||'Bachs could not complete the payout. Your earnings have been released back to your wallet.'})
    }
-   await db.from('withdrawal_requests').update({status:'processing',provider_transfer_id:transfer.id,reviewer_note:'Payout creation needs reconciliation. The transfer succeeded; the connected account funds were not swept back.'}).eq('id',requestId)
+   await db.from('withdrawal_requests').update({status:'processing',provider_transfer_id:transfer.id,reviewer_note:'Payout creation needs reconciliation. The transfer succeeded; the connected account funds were not swept back.'}).eq('id',requestId).eq('status','pending')
    return res.status(202).json({status:'processing',message:'Your payout needs a manual Bachs reconciliation. Your earnings remain reserved to prevent duplicate payment.'})
   }
-  const {error:updateError}=await db.from('withdrawal_requests').update({status:'processing',provider:'bachs_connect',provider_reference:payout.id,provider_transfer_id:transfer.id,reviewer_note:'Payout accepted by Bachs; awaiting payout.paid confirmation.'}).eq('id',requestId)
+  const {error:updateError}=await db.from('withdrawal_requests').update({status:'processing',provider:'bachs_connect',provider_reference:payout.id,provider_transfer_id:transfer.id,reviewer_note:'Payout accepted by Bachs; awaiting payout.paid confirmation.'}).eq('id',requestId).eq('status','pending')
   if(updateError)return res.status(202).json({status:'processing',message:'Bachs accepted the payout; the platform is reconciling its reference.'})
   return res.status(202).json({status:'processing',payoutReference:payout.id,message:'Your payout has been sent to Bachs and is awaiting bank confirmation.'})
  }catch(error){return res.status(500).json({error:error instanceof Error?error.message:'Could not start Bachs payout.'})}
