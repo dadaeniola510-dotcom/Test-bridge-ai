@@ -38,7 +38,9 @@ function AuthPage({mode}:{mode:'login'|'register'}){
  const nav=useNavigate(),register=mode==='register'
  useEffect(()=>{if(!register||!supabase)return;let live=true;setUniversityLoading(true);supabase.from('universities').select('id,name,state').eq('is_active',true).order('name').limit(500).then(({data,error})=>{if(!live)return;if(!error&&data)setUniversities(data as {id:string;name:string;state:string|null}[]);else setError('We could not load the university directory. Please refresh and try again.');setUniversityLoading(false)});return()=>{live=false}},[register])
  const filteredCountries=PHONE_COUNTRIES.filter(c=>(c.name+' '+c.dial).toLowerCase().includes(countrySearch.toLowerCase()))
- const filteredUniversities=universities.filter(u=>(u.name+' '+(u.state||'')).toLowerCase().includes(universitySearch.toLowerCase())).slice(0,12)
+ const normalizeUniversitySearch=(value:string)=>value.normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\\s+/g,' ')
+ const universityQuery=normalizeUniversitySearch(universitySearch)
+ const filteredUniversities=universities.filter(u=>normalizeUniversitySearch(u.name+' '+(u.state||'')).includes(universityQuery)).slice(0,12)
  async function submit(e:FormEvent){
   e.preventDefault();setError('');setMessage('')
   if(!supabase){setError('Supabase is not available in this deployment. In Vercel, add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (or VITE_SUPABASE_ANON_KEY) to the Production environment, then redeploy.');return}
