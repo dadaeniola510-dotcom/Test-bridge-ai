@@ -25,12 +25,20 @@ export default async function handler(req:Req,res:Res){
   const transferResponse=await fetch(`${base}/v1/transfers`,{method:'POST',headers:{Authorization:`Bearer ${bachsKey}`,'Content-Type':'application/json',Accept:'application/json','Idempotency-Key':`taskbridge-${requestId}-fund`},body:JSON.stringify({destination:account.bachs_account_id,amount:money(amountKobo),currency:'NGN',description:'TASKBRIDGE student earnings withdrawal'})})
   const transfer=await transferResponse.json().catch(()=>({}))
   if(!transferResponse.ok||typeof transfer.id!=='string'){
+   if(transferResponse.status>=500){
+    await db.from('withdrawal_requests').update({status:'processing',provider_reference:`TBW-${requestId}`,reviewer_note:'Bachs transfer response was uncertain. Funds remain reserved while the platform reconciles the idempotent transfer.'}).eq('id',requestId)
+    return res.status(202).json({status:'processing',message:'Bachs is reconciling your transfer. Your earnings remain reserved to prevent duplicate payment.'})
+   }
    await db.rpc('api_fail_bachs_withdrawal',{p_request_id:requestId,p_note:transfer?.message||'Bachs could not fund the connected payout account.'})
    return res.status(502).json({error:transfer?.message||'Could not transfer your earnings to your Bachs payout account.'})
   }
   const payoutResponse=await fetch(`${base}/v1/payouts`,{method:'POST',headers:{Authorization:`Bearer ${bachsKey}`,'X-Account-Id':account.bachs_account_id,'Content-Type':'application/json',Accept:'application/json','Idempotency-Key':`taskbridge-${requestId}-payout`},body:JSON.stringify({destination:account.payout_destination_id,amount:money(amountKobo),reference:`TBW-${requestId}`,narration:'TB earnings'})})
   const payout=await payoutResponse.json().catch(()=>({}))
   if(!payoutResponse.ok||typeof payout.id!=='string'){
+   if(payoutResponse.status>=500){
+    await db.from('withdrawal_requests').update({status:'processing',provider_transfer_id:transfer.id,provider_reference:`TBW-${requestId}`,reviewer_note:'Bachs payout response was uncertain. The transfer is recorded; the payout is being reconciled by its idempotent reference.'}).eq('id',requestId)
+    return res.status(202).json({status:'processing',message:'Bachs is confirming the payout request. Your earnings remain reserved while it is reconciled.'})
+   }
    const sweep=await fetch(`${base}/v1/transfers`,{method:'POST',headers:{Authorization:`Bearer ${bachsKey}`,'X-Account-Id':account.bachs_account_id,'Content-Type':'application/json',Accept:'application/json','Idempotency-Key':`taskbridge-${requestId}-sweep`},body:JSON.stringify({destination:'self',amount:money(amountKobo),currency:'NGN',description:'Return failed TASKBRIDGE withdrawal'})})
    const sweepData=await sweep.json().catch(()=>({}))
    if(sweep.ok&&sweepData.id){
