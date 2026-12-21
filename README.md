@@ -31,7 +31,7 @@ Typography: Manrope for headings, Inter for interface text, IBM Plex Mono for te
 
 Development is on the `main` branch.
 
-The Vite/React application and Supabase foundation are provisioned in the connected **Test bridge ai** project. The current build includes student authentication/workspace, staff operations, credit wallet and coupons, Bachs checkout/webhooks, opportunity applications, training catalogue/lessons, and verification checkout.
+The Vite/React application and Supabase foundation are provisioned in the connected **Test bridge ai** project. The current build includes student authentication/workspace, staff operations, credit wallet and coupons, Bachs checkout/webhooks, opportunity applications, training lessons and assessments, managed tasks, earnings withdrawals, and private identity verification.
 
 ## Security
 
