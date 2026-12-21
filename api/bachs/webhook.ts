@@ -1,3 +1,4 @@
+declare const process: { env: Record<string,string|undefined> }
 import { createClient } from '@supabase/supabase-js'
 
 export const config = { api: { bodyParser: false } }
