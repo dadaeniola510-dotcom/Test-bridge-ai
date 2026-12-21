@@ -45,7 +45,15 @@ export default function TasksPage(){
    const wp=await wr.json();const pp=await pr.json()
    if(wr.ok)setAvailableKobo(Number(wp.availableKobo||0))
    if(pr.ok){setPayoutReady(Boolean(pp.payoutReady));setPayoutStatus(String(pp.status||'not_configured'))}
-   if(new URLSearchParams(location.search).has('payout'))setNotice(pp.payoutReady?'Your Bachs bank account is ready for payouts.':'Return to Bachs was received. Refresh your payout status after adding your bank.')
+   const payoutReturn=new URLSearchParams(location.search).get('payout')
+   if(payoutReturn==='refresh'){
+    const fresh=await fetch('/api/bachs/payout-setup',{method:'POST',headers})
+    const freshData=await fresh.json()
+    if(fresh.ok&&freshData.setupUrl){location.assign(freshData.setupUrl);return}
+    setError(freshData.error||'Could not refresh your Bachs bank setup link.')
+   }else if(payoutReturn==='return'){
+    setNotice(pp.payoutReady?'Your Bachs bank account is ready for payouts.':'Bachs returned you to TaskBridge. If you just added your bank, refresh the page to confirm it is ready.')
+   }
   }
  }load();return()=>{active=false}},[])
  async function setupBachsPayout(){
