@@ -20,11 +20,11 @@ export default async function handler(req:Req,res:Res){
    if(ledgerError||requestError)return res.status(400).json({error:ledgerError?.message||requestError?.message})
    const earned=(ledger||[]).filter(x=>['earning','adjustment'].includes(x.entry_type)&&x.status==='available').reduce((n,x)=>n+Number(x.amount_kobo),0)
    const reserved=(ledger||[]).filter(x=>x.entry_type==='withdrawal'&&['pending','paid'].includes(x.status)).reduce((n,x)=>n+Number(x.amount_kobo),0)
-   return res.status(200).json({availableKobo:Math.max(0,earned-reserved),withdrawals:requests||[]})
+   const {data:minimumSetting}=await db.from('platform_settings').select('value').eq('key','minimum_withdrawal_kobo').maybeSingle()\n   const minimumWithdrawalKobo=Math.max(0,Number(minimumSetting?.value??100000))\n   return res.status(200).json({availableKobo:Math.max(0,earned-reserved),withdrawals:requests||[],minimumWithdrawalKobo})
   }
   if(req.method==='POST'){
    const amount=Math.round(Number(req.body?.amountNaira)*100)
-   if(!Number.isSafeInteger(amount)||amount<100000)return res.status(400).json({error:'Minimum withdrawal is ₦1,000.'})
+   const {data:minimumSetting}=await db.from('platform_settings').select('value').eq('key','minimum_withdrawal_kobo').maybeSingle()\n   const minimumWithdrawalKobo=Math.max(0,Number(minimumSetting?.value??100000))\n   if(!Number.isSafeInteger(amount)||amount<minimumWithdrawalKobo)return res.status(400).json({error:`Minimum withdrawal is ₦${(minimumWithdrawalKobo/100).toLocaleString('en-NG')}.`})
    const {data,error}=await db.rpc('api_create_withdrawal',{p_student_id:user.id,p_amount_kobo:amount,p_bank_name:String(req.body?.bankName||''),p_account_number:String(req.body?.accountNumber||''),p_account_name:String(req.body?.accountName||'')})
    if(error)return res.status(400).json({error:error.message})
    return res.status(201).json(data)
