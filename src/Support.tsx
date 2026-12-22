@@ -15,11 +15,14 @@ export default function SupportPage(){
  const [busy,setBusy]=useState(false)
  const [error,setError]=useState('')
  const [success,setSuccess]=useState('')
+ const [supportEmail,setSupportEmail]=useState('support@taskbridge.ai')
  const navigate=useNavigate()
  async function load(){
   if(!supabase)return
   const {data:{session}}=await supabase.auth.getSession()
   if(!session){navigate('/login',{replace:true});return}
+  const statusResponse=await fetch('/api/platform/status').catch(()=>null)
+  if(statusResponse?.ok){const status=await statusResponse.json();if(status.supportEmail)setSupportEmail(String(status.supportEmail))}
   const [t,n]=await Promise.all([
    supabase.from('support_tickets').select('id,subject,category,priority,status,message,staff_reply,created_at,updated_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(50),
    supabase.from('notifications').select('id,title,body,category,read_at,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(30)
@@ -49,5 +52,5 @@ export default function SupportPage(){
  <div className="support-grid"><section className="support-card"><div className="support-card-title"><LifeBuoy/><div><h2>Contact support</h2><p>Tell us what you need help with. Please do not include passwords or payment secrets.</p></div></div><form className="support-form" onSubmit={createTicket}><label>Subject<input required minLength={5} maxLength={160} value={subject} onChange={e=>setSubject(e.target.value)} placeholder="What do you need help with?"/></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{[['general','General'],['account','Account & sign-in'],['payments','Payments & credits'],['opportunities','Opportunities'],['training','Training'],['tasks','Tasks & earnings'],['verification','Identity verification'],['other','Other']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><label>Message<textarea required minLength={10} maxLength={8000} rows={6} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Explain what happened and what you expected to happen."/></label><button className="btn btn-primary" disabled={busy}>{busy?'Sending…':'Send support request'} <Send size={15}/></button></form></section>
  <section className="support-card"><div className="support-card-title"><Bell/><div><h2>Notifications</h2><p>Account approvals, application updates and support replies.</p></div></div>{notices.length?notices.map(n=><article className={'notice-row '+(!n.read_at?'unread':'')} key={n.id}><div><b>{n.title}</b><p>{n.body}</p><small>{new Date(n.created_at).toLocaleString('en-NG')}</small></div>{!n.read_at&&<button onClick={()=>markRead(n.id)}>Mark read</button>}</article>):<p className="support-empty">You are all caught up. New updates will appear here.</p>}</section></div>
  <section className="support-card support-ticket-list"><h2>Your support requests</h2>{tickets.length?tickets.map(t=><article className="ticket-row" key={t.id}><div className="ticket-meta"><b>{t.subject}</b><span className={'status-chip '+t.status}>{t.status.replaceAll('_',' ')}</span></div><small>{t.category.replaceAll('_',' ')} · Opened {new Date(t.created_at).toLocaleDateString('en-NG')}</small><p>{t.message}</p>{t.staff_reply&&<div className="ticket-reply"><b>TaskBridge support replied</b><p>{t.staff_reply}</p></div>}</article>):<p className="support-empty">You have not contacted support yet.</p>}</section>
- <p className="support-footer"><CheckCircle2 size={14}/> Your support requests and notifications are linked to your signed-in account.</p></main>
+ <p className="support-footer"><CheckCircle2 size={14}/> Your support requests and notifications are linked to your signed-in account.</p><p className="support-footer">Need another contact route? <a href={'mailto:'+supportEmail}>{supportEmail}</a></p></main>
 }
