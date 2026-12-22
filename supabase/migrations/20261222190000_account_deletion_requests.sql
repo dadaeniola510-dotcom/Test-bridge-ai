@@ -18,9 +18,13 @@ CREATE POLICY "Users read own deletion requests" ON public.account_deletion_requ
 DROP POLICY IF EXISTS "Users request own account deletion" ON public.account_deletion_requests;
 CREATE POLICY "Users request own account deletion" ON public.account_deletion_requests FOR INSERT TO authenticated WITH CHECK(user_id=(SELECT auth.uid()) AND status='pending_review');
 DROP POLICY IF EXISTS "Users cancel pending deletion request" ON public.account_deletion_requests;
-CREATE POLICY "Users cancel pending deletion request" ON public.account_deletion_requests FOR UPDATE TO authenticated USING(user_id=(SELECT auth.uid()) AND status='pending_review') WITH CHECK(user_id=(SELECT auth.uid()) AND status='cancelled');
 DROP POLICY IF EXISTS "Staff manage deletion requests" ON public.account_deletion_requests;
-CREATE POLICY "Staff manage deletion requests" ON public.account_deletion_requests FOR UPDATE TO authenticated USING(private.has_role(ARRAY['owner','admin'])) WITH CHECK(private.has_role(ARRAY['owner','admin']));
+CREATE POLICY "Users and staff update deletion requests" ON public.account_deletion_requests FOR UPDATE TO authenticated
+USING ((user_id=(SELECT auth.uid()) AND status='pending_review') OR private.has_role(ARRAY['owner','admin']))
+WITH CHECK ((user_id=(SELECT auth.uid()) AND status='cancelled') OR private.has_role(ARRAY['owner','admin']));
+CREATE INDEX IF NOT EXISTS account_deletion_requests_reviewer_idx ON public.account_deletion_requests(reviewer_id);
+CREATE INDEX IF NOT EXISTS support_tickets_assigned_to_idx ON public.support_tickets(assigned_to);
+CREATE INDEX IF NOT EXISTS training_lesson_completions_student_idx ON public.training_lesson_completions(student_id);
 CREATE OR REPLACE FUNCTION private.notify_deletion_request_change()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 BEGIN
