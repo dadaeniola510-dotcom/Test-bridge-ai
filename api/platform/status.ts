@@ -8,8 +8,8 @@ export default async function handler(req:Req,res:Res){
   const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY
   if(!url||!key)return res.status(500).json({error:'Platform status is temporarily unavailable.'})
   const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}})
-  const {data,error}=await db.from('platform_settings').select('value').eq('key','registration_enabled').maybeSingle()
+  const [{data:registration,error},{data:support}]=await Promise.all([db.from('platform_settings').select('value').eq('key','registration_enabled').maybeSingle(),db.from('platform_settings').select('value').eq('key','support_email').maybeSingle()])
   if(error)return res.status(500).json({error:'Platform status is temporarily unavailable.'})
-  return res.status(200).json({registrationEnabled:data?.value!==false})
+  return res.status(200).json({registrationEnabled:registration?.value!==false,supportEmail:String(support?.value||'support@taskbridge.ai')})
  }catch{return res.status(500).json({error:'Platform status is temporarily unavailable.'})}
 }
