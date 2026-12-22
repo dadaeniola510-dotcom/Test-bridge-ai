@@ -1,4 +1,7 @@
 -- Make platform-configured verification and withdrawal fees authoritative in the database.
+-- The original verification order table fixed the amount at exactly ₦50,000; allow owner-configured amounts within the supported range.
+ALTER TABLE public.verification_payment_orders DROP CONSTRAINT IF EXISTS verification_payment_orders_amount_kobo_check;
+ALTER TABLE public.verification_payment_orders ADD CONSTRAINT verification_payment_orders_amount_kobo_check CHECK(amount_kobo BETWEEN 100 AND 5000000);
 CREATE OR REPLACE FUNCTION public.api_create_verification_order(p_user_id uuid)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE v_verification public.student_verifications%rowtype;v_order public.verification_payment_orders%rowtype;v_reference text:='TBV-'||replace(gen_random_uuid()::text,'-','');v_fee_kobo bigint;
@@ -7,7 +10,7 @@ BEGIN
  IF EXISTS(SELECT 1 FROM public.student_verifications WHERE student_id=p_user_id AND status IN('pending_review','approved')) THEN RAISE EXCEPTION 'Your verification is already under review or approved'; END IF;
  SELECT GREATEST(0,COALESCE((value #>> '{}')::bigint,5000000)) INTO v_fee_kobo FROM public.platform_settings WHERE key='verification_fee_kobo';
  v_fee_kobo:=COALESCE(v_fee_kobo,5000000);
- IF v_fee_kobo<100 THEN RAISE EXCEPTION 'Verification fee must be at least ₦1'; END IF;
+ IF v_fee_kobo<100 OR v_fee_kobo>5000000 THEN RAISE EXCEPTION 'Verification fee must be between ₦1 and ₦50,000'; END IF;
  SELECT * INTO v_verification FROM public.student_verifications WHERE student_id=p_user_id AND status='pending_payment' ORDER BY created_at DESC LIMIT 1 FOR UPDATE;
  IF NOT FOUND THEN INSERT INTO public.student_verifications(student_id,verification_type,amount_kobo,status) VALUES(p_user_id,'identity',v_fee_kobo,'pending_payment') RETURNING * INTO v_verification;
  ELSE UPDATE public.student_verifications SET amount_kobo=v_fee_kobo WHERE id=v_verification.id RETURNING * INTO v_verification; END IF;
