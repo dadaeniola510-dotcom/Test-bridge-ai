@@ -88,7 +88,7 @@ export default function AdminWorkspace(){
  const can=(...r:Role[])=>roles.some(role=>r.includes(role))
  async function refresh(){
   if(!supabase)return
-  const [p,o,c,k,staff,v,programs,tasks,assignments,submissions,assessments,withdrawals,applications]=await Promise.all([
+  const [p,o,c,k,staff,v,programs,tasks,assignments,submissions,assessments,withdrawals,applications,support,audit,settings]=await Promise.all([
    can('owner','admin','recruiter','trainer','finance_manager','task_manager')?supabase.from('profiles').select('id,full_name,email,university_name,department,account_status,created_at').order('created_at',{ascending:false}).limit(200):Promise.resolve({data:[],error:null}),
    supabase.from('opportunities').select('id,title,status,category,created_at').order('created_at',{ascending:false}).limit(100),
    supabase.from('coupons').select('id,code,discount_percent,status,expires_at').order('created_at',{ascending:false}).limit(100),
