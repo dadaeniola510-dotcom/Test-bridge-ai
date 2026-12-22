@@ -31,7 +31,7 @@ Typography: Manrope for headings, Inter for interface text, IBM Plex Mono for te
 
 Development is on the `main` branch.
 
-The Vite/React application and Supabase foundation are provisioned in the connected **Test bridge ai** project. The current build includes student authentication/workspace, staff operations, credit wallet and coupons, Bachs checkout/webhooks, opportunity applications, training lessons and assessments, managed tasks, earnings withdrawals, and private identity verification.
+The Vite/React application and Supabase foundation are provisioned in the connected **Test bridge ai** project. The current build includes student authentication/workspace, staff operations, credit wallet and coupons, Bachs checkout/webhooks, opportunity applications, training lessons and assessments, managed tasks, earnings withdrawals, private identity verification, support tickets, notifications, private CV uploads, account closure requests, audit logs, owner settings and policy pages.
 
 ## Security
 
@@ -47,6 +47,9 @@ See [Vercel deployment](docs/VERCEL_DEPLOYMENT.md) for required environment vari
 - Student learning: `/learning`
 - Student tasks and earnings: `/tasks`
 - Student identity verification: `/verification`
+- Support and notifications: `/support`
+- Account settings and CV: `/settings`
+- Policies: `/legal/privacy`, `/legal/terms`, `/legal/refunds`
 - Bachs server endpoints: `/api/bachs/create-checkout`, `/api/bachs/create-verification-checkout`, `/api/bachs/payout-setup`, `/api/bachs/request-payout` and `/api/bachs/webhook`
 - Server-side application, task review, assessment, withdrawal and identity evidence endpoints: `/api/applications/apply`, `/api/tasks/review`, `/api/training/assessment`, `/api/withdrawals/manage` and `/api/verification/evidence`
 - Vercel SPA/serverless configuration: `vercel.json`
