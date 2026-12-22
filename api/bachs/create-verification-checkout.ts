@@ -27,7 +27,7 @@ export default async function handler(req:Request,res:Response){
    method:'POST',
    headers:{Authorization:`Bearer ${bachsKey}`,'Content-Type':'application/json',Accept:'application/json','Idempotency-Key':row.reference},
    body:JSON.stringify({
-    pricing:{currency:'NGN',amount:'50000.00'},
+    pricing:{currency:'NGN',amount:(Number(row.amount_kobo)/100).toFixed(2)},
     customer:{email:user.email,name:user.user_metadata?.full_name||user.email},
     reference:row.reference,
     success_url:`${appUrl}/verification?payment=return&reference=${encodeURIComponent(row.reference)}`,
