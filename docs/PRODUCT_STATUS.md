@@ -12,6 +12,13 @@
 - Managed task workflow: task creation, slot-limited assignment, due dates, student submissions, staff review, and idempotent earning-ledger credit on approval.
 - Database modules for training assessments, private verification evidence, student Bachs Connect payout accounts, earnings and withdrawal requests.
 - Profile field protection so students cannot edit email verification or account approval fields.
+- Student support centre with private ticket submission, staff replies, ticket status tracking and notification inbox.
+- Database-generated in-app notifications for account approval/rejection, application status changes, support replies and account-closure request updates.
+- Owner/admin support inbox, audit trail and owner-managed platform settings for registration, maintenance mode, support email and fee defaults.
+- Private student CV uploads (PDF/Word, 5 MB limit) with user-scoped storage access and recruiter review permissions; portfolio/LinkedIn profile field.
+- Account closure request workflow with student cancellation while pending and staff review states; account deletion is not automatic.
+- Public privacy, terms and payments/refunds policy pages (drafts requiring legal review before launch).
+- Mobile-first installable PWA manifest, standalone display mode and app-shell service worker.
 - Vercel SPA/serverless configuration, environment template and deployment documentation.
 
 ## Not yet production-ready
@@ -21,6 +28,9 @@
 - Bachs payout success/failure, duplicate-event and account-onboarding sandbox tests must be run after the Bachs account and keys are available.
 - The ₦50,000 Bachs verification checkout, private identity evidence upload and staff approval/rejection queue are implemented. A full KYC review checklist and browser workflow tests still need completion.
 - Student Bachs Connect onboarding, connected-account funding, and server-side bank payout requests are implemented. Live payout tests still require the Bachs business account and sandbox webhook verification.
-- Full end-to-end browser testing, accessibility review, production email deliverability, legal/privacy/terms pages, and payment/payout reconciliation tests remain required before public launch.
+- Full end-to-end browser testing on real Android/iOS devices, accessibility review and production email deliverability remain required before public launch.
+- Privacy, terms and refund policy drafts must be reviewed and approved by qualified Nigerian legal/data-protection advisers before public launch.
+- Bachs sandbox/live payment, payout, webhook retry and reconciliation tests remain required after account credentials are available.
+- Google Play publication still requires a signed Android/TWA package, Play Console assets, verified domain association and store review; a PWA alone is not a Play Store listing.
 
 Do not advertise items marked not production-ready as active services.
