@@ -62,9 +62,12 @@ function AuthPage({mode}:{mode:'login'|'register'}){
     if(error)throw error
     if(data.user)setMessage(data.session?'Your account has been created. Your details are saved and your account is awaiting review.':'Your account has been created. Check your email to verify your address. Your profile details have been saved and will remain pending until the review team approves it.')
    }else{
-    const {error}=await supabase.auth.signInWithPassword({email:submittedEmail,password:submittedPassword})
+    const {data:loginData,error}=await supabase.auth.signInWithPassword({email:submittedEmail,password:submittedPassword})
     if(error)throw error
-    nav('/workspace')
+    const userId=loginData.user?.id
+    const {data:assignedRoles}=userId?await supabase.from('user_roles').select('role').eq('user_id',userId):{data:[]}
+    const staff=(assignedRoles||[]).some((item:{role:string})=>['owner','admin','job_poster','recruiter','trainer','finance_manager','task_manager'].includes(item.role))
+    nav(staff?'/admin':'/workspace')
    }
   }catch(err){setError(err instanceof Error?err.message:'Something went wrong. Please try again.')}finally{setBusy(false)}
  }
