@@ -112,8 +112,8 @@ export default function AdminWorkspace(){
  async function approve(id:string,status:'approved'|'rejected'){
   if(!supabase)return
   setError('');setMessage('')
-  const {error:e}=await supabase.from('profiles').update({account_status:status}).eq('id',id)
-  if(e)setError(e.message);else{setMessage(`Student account ${status}.`);await refresh()}
+  const {data:updated,error:e}=await supabase.from('profiles').update({account_status:status}).eq('id',id).select('id,account_status').maybeSingle()
+  if(e)setError(e.message);else if(!updated)setError('No student record was updated. Refresh the queue and check that your staff role is authorised.');else{setMessage(`Student account ${status}.`);await refresh()}
  }
  async function createOpportunity(publish:boolean){
   if(!supabase||!title.trim()||!description.trim())return
