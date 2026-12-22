@@ -1,6 +1,6 @@
 import { useEffect,useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft,Check,Plus,ShieldCheck,Users,BriefcaseBusiness,Ticket,BookOpen,Wallet,ClipboardList,LogOut,Settings } from 'lucide-react'
+import { ArrowLeft,Check,Plus,ShieldCheck,Users,BriefcaseBusiness,Ticket,BookOpen,Wallet,ClipboardList,LogOut,Settings,LifeBuoy } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type Role='owner'|'admin'|'job_poster'|'recruiter'|'trainer'|'finance_manager'|'task_manager'
