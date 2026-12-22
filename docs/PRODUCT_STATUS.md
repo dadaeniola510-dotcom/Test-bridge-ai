@@ -14,7 +14,7 @@
 - Profile field protection so students cannot edit email verification or account approval fields.
 - Student support centre with private ticket submission, staff replies, ticket status tracking and notification inbox.
 - Database-generated in-app notifications for account approval/rejection, application status changes, support replies and account-closure request updates.
-- Owner/admin support inbox, audit trail and owner-managed platform settings for registration, maintenance mode, support email and fee defaults.
+- Owner/admin support inbox, audit trail and owner-managed platform settings for registration, support email and configurable verification/withdrawal fee defaults.
 - Private student CV uploads (PDF/Word, 5 MB limit) with user-scoped storage access and recruiter review permissions; portfolio/LinkedIn profile field.
 - Account closure request workflow with student cancellation while pending and staff review states; account deletion is not automatic.
 - Public privacy, terms and payments/refunds policy pages (drafts requiring legal review before launch).
